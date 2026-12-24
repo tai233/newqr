@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.toLanguageTag()}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head(#{nav.faults})}"></head>
+<body>
+<header th:replace="~{fragments :: top}"></header>
+<main>
+  <th:block th:replace="~{fragments :: flash}"></th:block>
+  <div class="card wide">
+    <h1 th:text="#{nav.faults}"></h1>
+    <form th:action="@{/admin/faults}" method="post" class="filters" autocomplete="off">
+      <label><span class="req">[[#{faults.cause}]]</span>
+        <select name="causeId"><option th:each="c : ${causes}" th:value="${c.causeId}" th:text="${#messages.msgOrNull('cause.' + c.causeId) ?: c.causeName}"></option><option value="" th:text="#{faults.all}"></option></select></label>
+      <label><span class="req">[[#{faults.vi}]]</span> <input name="vi" required maxlength="50"></label>
+      <label><span class="may">[[#{faults.en}]]</span> <input name="en" maxlength="50"></label>
+      <label><span class="may">[[#{faults.zh}]]</span> <input name="zh" maxlength="50"></label>
+      <div class="actions"><button class="btn" type="submit" th:text="#{faults.add}"></button></div>
+    </form>
+    <form th:action="@{/admin/faults}" method="get" class="filters search" autocomplete="off">
+      <label>[[#{faults.filter.q}]] <input type="search" name="q" th:value="${q}" spellcheck="false"></label>
+      <label>[[#{faults.cause}]]
+        <select name="dept">
+          <option value="" th:text="#{admin.filter.all}"></option>
+          <option th:each="c : ${causes}" th:value="${c.causeId}" th:selected="${dept == '' + c.causeId}" th:text="${#messages.msgOrNull('cause.' + c.causeId) ?: c.causeName}"></option>
+          <option value="0" th:selected="${dept == '0'}" th:text="#{faults.all}"></option>
+        </select>
+      </label>
+      <div class="actions">
+        <button class="btn" type="submit" th:text="#{admin.filter.apply}"></button>
+        <a class="btn light" th:href="@{/admin/faults}" th:text="#{admin.filter.reset}"></a>
+      </div>
+    </form>
+    <div class="tbl"><table>
+      <thead><tr><th th:text="#{faults.cause}"></th><th th:text="#{faults.vi}"></th><th th:text="#{faults.en}"></th><th th:text="#{faults.zh}"></th><th></th></tr></thead>
+      <tbody><tr th:each="f : ${items}">
+        <td th:text="${f.causeId == null} ? #{faults.all} : ${#messages.msg('cause.' + f.causeId)}"></td><td th:text="${f.vi}"></td><td th:text="${f.en}"></td><td th:text="${f.zh}"></td>
+        <td class="act"><form th:action="@{/admin/faults/{c}/delete(c=${f.code})}" method="post" th:data-confirm="#{faults.confirm}">
+          <button class="btn danger sm" type="submit" th:text="#{dev.delete}"></button></form></td>
+      </tr>
+      <tr th:if="${#lists.isEmpty(items)}"><td class="empty none" colspan="5" th:text="#{faults.empty}"></td></tr></tbody>
+    </table></div>
+    <nav th:replace="~{fragments :: pager(${pg})}"></nav>
+  </div>
+</main>
+<script th:src="@{/app.js}"></script>
+</body>
+</html>

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.toLanguageTag()}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head(#{nav.dashboard})}"></head>
+<body class="dash">
+<header th:replace="~{fragments :: top}"></header>
+<main id="dash" th:attr="data-today=${today},data-url=@{/admin/dashboard/data},data-response=#{dash.response},data-repair=#{dash.repair},data-empty=#{dash.empty},data-error=#{dash.error}">
+  <div class="dbar">
+    <h1 th:text="#{nav.dashboard}"></h1>
+    <div class="seg"><button type="button" data-range="today" th:text="#{dash.today}"></button><button type="button" data-range="week" class="on" th:text="#{dash.week}"></button><button type="button" data-range="month" th:text="#{dash.monthBtn}"></button></div>
+    <label>[[#{dash.from}]] <input type="date" id="from" th:max="${today}"></label>
+    <label>[[#{dash.to}]] <input type="date" id="to" th:max="${today}"></label>
+  </div>
+  <div class="msg err" id="err" hidden></div>
+  <div class="kpis">
+    <div class="kpi hot"><small>Downtime (<span th:text="#{dash.minute}"></span>)</small><strong id="kDown">-</strong></div>
+    <div class="kpi"><small th:text="#{dash.calls}"></small><strong id="kCalls">-</strong></div>
+    <div class="kpi"><small th:text="#{dash.top}"></small><strong id="kTop">-</strong></div>
+    <div class="kpi"><small th:text="#{dash.peak}"></small><strong id="kPeak">-</strong></div>
+    <div class="kpi"><small th:text="#{dash.repairMin}"></small><strong id="kRepair">-</strong></div>
+  </div>
+  <div class="dgrid">
+    <section class="s5"><h2 th:text="#{dash.downDevice}"></h2><div class="plot" id="cDown"></div></section>
+    <section class="s4"><h2 th:text="#{dash.downLine}"></h2><div class="plot" id="cLine"></div></section>
+    <section class="s3"><h2 th:text="#{dash.downShop}"></h2><div class="plot" id="cShop"></div></section>
+    <section class="s5"><h2 th:text="#{dash.callsByDay}"></h2><div class="plot" id="cDay"></div></section>
+    <section class="s4"><h2 th:text="#{dash.callsByHour}"></h2><div class="plot" id="cHour"></div></section>
+    <section class="s3"><h2 th:text="#{dash.pie}"></h2><div class="plot" id="cPie"></div></section>
+    <section class="s6"><h2 th:text="#{dash.callsByDept}"></h2><div class="plot" id="cDept"></div></section>
+    <section class="s6"><h2 th:text="#{dash.responseByDept}"></h2><div class="plot" id="cResp"></div></section>
+    <section class="s3"><h2 th:text="#{dash.fault}"></h2><div class="plot" id="cFault"></div></section>
+    <section class="s3"><h2 th:text="#{dash.action}"></h2><div class="plot" id="cAction"></div></section>
+    <section class="s3"><h2 th:text="#{dash.result}"></h2><div class="plot" id="cResult"></div></section>
+    <section class="s3"><h2 th:text="#{dash.tech}"></h2><div class="plot" id="cTech"></div></section>
+  </div>
+</main>
+<script th:src="@{/webjars/echarts/5.4.3/dist/echarts.min.js}"></script>
+<script th:src="@{/dashboard.js}"></script>
+</body>
+</html>

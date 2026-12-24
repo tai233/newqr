@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.toLanguageTag()}" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head(#{nav.calls})}"></head>
+<body>
+<header th:replace="~{fragments :: top}"></header>
+<main>
+  <div class="card wide">
+    <h1 th:text="#{nav.calls}"></h1>
+    <div class="msg err" th:if="${ziitecError}" th:text="#{dash.error}"></div>
+    <form th:action="@{/admin/calls}" method="get" class="filters search">
+      <label>[[#{dash.from}]] <input type="date" name="from" th:value="${from}"></label>
+      <label>[[#{dash.to}]] <input type="date" name="to" th:value="${to}"></label>
+      <label>[[#{dash.code}]] <input name="code" th:value="${code}"></label>
+      <div class="actions"><button class="btn" type="submit" th:text="#{admin.filter.apply}"></button></div>
+    </form>
+    <div class="tbl"><table>
+      <thead><tr><th th:text="#{call.code}"></th><th th:text="#{call.name}"></th><th th:text="#{call.shop}"></th><th th:text="#{call.line}"></th><th th:text="#{call.dept}"></th><th th:text="#{call.begin}"></th><th th:text="#{call.end}"></th><th th:text="#{call.minutes}"></th></tr></thead>
+      <tbody><tr th:each="x : ${items}"><td th:text="${x.code()}"></td><td th:text="${x.name()}"></td><td th:text="${x.shop()}"></td><td th:text="${x.line()}"></td><td th:text="${x.dept()}"></td><td th:text="${x.begin()}"></td><td th:text="${x.end()}"></td><td th:text="${x.minutes()}"></td></tr></tbody>
+    </table></div>
+    <nav th:replace="~{fragments :: pager(${pg})}"></nav>
+  </div>
+</main>
+<script th:src="@{/app.js}"></script>
+</body>
+</html>

@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<th:block th:fragment="incident(strict)">
+  <fieldset>
+    <legend th:classappend="${strict} ? 'req' : 'may'" th:text="#{rec.faultType}"></legend>
+    <div class="opts">
+      <label class="opt" th:each="o : ${faultTypes}" th:attr="data-cause=${@faults.causeOf(o)}">
+        <input type="radio" th:field="*{faultType}" th:value="${o}" th:required="${strict}">
+        <span th:text="${@faults.name(o)}"></span>
+      </label>
+    </div>
+  </fieldset>
+  <div th:attr="data-show=${strict} ? 'faultType=*' : null">
+  <label for="symptom" th:classappend="${strict} ? 'req' : 'may'" th:text="#{rec.symptom}"></label>
+  <textarea th:field="*{symptom}" maxlength="500" rows="2" th:required="${strict}"></textarea>
+  <label for="rootCause" th:classappend="${strict} ? 'req' : 'may'" th:text="#{rec.rootCause}"></label>
+  <textarea th:field="*{rootCause}" maxlength="500" rows="2" th:required="${strict}"></textarea>
+  </div>
+</th:block>
+
+<th:block th:fragment="handling(strict)">
+  <fieldset>
+    <legend th:classappend="${strict} ? 'req' : 'may'" th:text="#{rec.action}"></legend>
+    <div class="opts">
+      <label class="opt" th:each="o : ${actions}">
+        <input type="radio" th:field="*{actionType}" th:value="${o}" th:required="${strict}">
+        <span th:text="${#messages.msg('action.' + o)}"></span>
+      </label>
+    </div>
+  </fieldset>
+  <fieldset>
+    <legend th:classappend="${strict} ? 'req' : 'may'" th:text="#{rec.result}"></legend>
+    <div class="opts">
+      <label class="opt" th:each="o : ${results}">
+        <input type="radio" th:field="*{resultStatus}" th:value="${o}" th:required="${strict}">
+        <span th:text="${#messages.msg('result.' + o)}"></span>
+      </label>
+    </div>
+  </fieldset>
+  <div data-show="resultStatus=WAIT_PART">
+  <label class="may" for="waitPartMin" th:text="#{rec.waitPartMin}"></label>
+  <input type="number" inputmode="decimal" min="0" step="1" th:field="*{waitPartMin}">
+  </div>
+  <div th:attr="data-show=${strict} ? 'actionType=REPLACE|resultStatus=WAIT_PART' : null">
+  <p class="lbl may partlbl" th:text="#{part.title}"></p>
+  <p class="hint" th:text="#{part.hint}"></p>
+  <div class="parts">
+    <div class="part" th:each="p, i : *{parts}">
+      <input th:field="*{parts[__${i.index}__].name}" maxlength="100" th:placeholder="#{part.name}" th:aria-label="#{part.name}">
+      <input th:field="*{parts[__${i.index}__].code}" maxlength="50" th:placeholder="#{part.code.ph}" th:aria-label="#{part.code.ph}">
+      <input type="number" inputmode="decimal" min="0.01" step="0.01" th:field="*{parts[__${i.index}__].quantity}" th:placeholder="#{part.qty.short}" th:aria-label="#{part.qty}">
+      <button type="button" class="btn danger sm part-del" th:aria-label="#{part.remove}">×</button>
+    </div>
+  </div>
+  <button type="button" class="btn light sm part-add" th:text="#{part.add}"></button>
+  </div>
+</th:block>
+
+<th:block th:fragment="impact(strict)">
+  <fieldset>
+    <legend th:classappend="${strict} ? 'req' : 'may'" th:text="#{rec.machineStopped}"></legend>
+    <div class="yn">
+      <label><input type="radio" th:field="*{machineStopped}" value="true" th:required="${strict}"> <span th:text="#{yes}"></span></label>
+      <label><input type="radio" th:field="*{machineStopped}" value="false"> <span th:text="#{no}"></span></label>
+    </div>
+  </fieldset>
+  <div data-show="machineStopped=true">
+  <label for="machineStopMin" th:classappend="${strict} ? 'req' : 'may'" th:text="#{rec.machineStopMin}"></label>
+  <input type="number" inputmode="decimal" min="1" step="1" th:field="*{machineStopMin}" th:required="${strict}">
+  </div>
+  <fieldset>
+    <legend th:classappend="${strict} ? 'req' : 'may'" th:text="#{rec.lineStopped}"></legend>
+    <div class="yn">
+      <label><input type="radio" th:field="*{lineStopped}" value="true" th:required="${strict}"> <span th:text="#{yes}"></span></label>
+      <label><input type="radio" th:field="*{lineStopped}" value="false"> <span th:text="#{no}"></span></label>
+    </div>
+  </fieldset>
+  <div data-show="lineStopped=true">
+  <label for="lineStopMin" th:classappend="${strict} ? 'req' : 'may'" th:text="#{rec.lineStopMin}"></label>
+  <input type="number" inputmode="decimal" min="1" step="1" th:field="*{lineStopMin}" th:required="${strict}">
+  <label for="affectedWorkers" th:classappend="${strict} ? 'req' : 'may'" th:text="#{rec.affected}"></label>
+  <input type="number" inputmode="decimal" min="1" step="1" th:field="*{affectedWorkers}" th:required="${strict}">
+  </div>
+  <label class="may" for="lostOutput" th:text="#{rec.lostOutput}"></label>
+  <input type="number" inputmode="decimal" min="0" step="1" th:field="*{lostOutput}">
+</th:block>
+
+<th:block th:fragment="prevention">
+  <label class="may" for="prevention" th:text="#{rec.prevention}"></label>
+  <textarea th:field="*{prevention}" maxlength="500" rows="2"></textarea>
+</th:block>
+
+<th:block th:fragment="people">
+  <label class="may" for="helpers" th:text="#{rec.helpers}"></label>
+  <input th:field="*{helpers}" maxlength="300">
+  <label class="may" for="acceptedBy" th:text="#{rec.acceptedBy}"></label>
+  <input th:field="*{acceptedBy}" maxlength="100">
+</th:block>
+
+<div class="shots" th:fragment="shots(phase, list)" th:data-phase="${phase}">
+  <div class="thumbs">
+    <figure th:each="p : ${list}" th:data-id="${p.id}">
+      <img th:src="@{/photos/{id}(id=${p.id})}" alt="">
+      <button type="button" class="shot-del" th:aria-label="#{photo.remove}">×</button>
+    </figure>
+  </div>
+  <label class="btn light block shot-add"><span th:text="#{photo.add}"></span><input type="file" accept="image/*" class="sr"></label>
+  <p class="shot-err" role="alert" hidden></p>
+</div>
+</body>
+</html>

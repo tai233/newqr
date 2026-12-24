@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.toLanguageTag()}" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head(#{rec.title.view(${r.id})})}"></head>
+<body>
+<header th:replace="~{fragments :: top}"></header>
+<main>
+  <div class="card mid">
+    <h1 th:text="#{rec.title.view(${r.id})}"></h1>
+    <h2 class="step" th:text="#{photo.before}"></h2>
+    <p class="hint" th:if="${#lists.isEmpty(before)}" th:text="#{photo.none}"></p>
+    <div class="thumbs big">
+      <a th:each="p : ${before}" th:href="@{/photos/{id}(id=${p.id})}" target="_blank" rel="noopener"><img th:src="@{/photos/{id}(id=${p.id})}" alt=""></a>
+    </div>
+    <h2 class="step" th:text="#{photo.after}"></h2>
+    <p class="hint" th:if="${#lists.isEmpty(after)}" th:text="#{photo.none}"></p>
+    <div class="thumbs big">
+      <a th:each="p : ${after}" th:href="@{/photos/{id}(id=${p.id})}" target="_blank" rel="noopener"><img th:src="@{/photos/{id}(id=${p.id})}" alt=""></a>
+    </div>
+    <dl class="detail">
+      <dt th:text="#{rec.andon}"></dt><dd th:text="${r.device.qrName} ?: '—'"></dd>
+      <dt th:text="#{rec.asset}"></dt><dd th:text="${r.asset?.assetCode} ?: '—'"></dd>
+      <dt th:text="#{rec.cause}"></dt><dd th:text="${#messages.msgOrNull('cause.' + r.cause.causeId) ?: r.cause.causeName} ?: '—'"></dd>
+      <dt th:text="#{rec.start}"></dt><dd th:text="${#temporals.format(r.startTime, 'dd/MM/yyyy HH:mm')} ?: '—'"></dd>
+      <dt th:text="#{rec.finish}"></dt><dd th:text="${#temporals.format(r.finishTime, 'dd/MM/yyyy HH:mm')} ?: '—'"></dd>
+      <dt th:text="#{admin.col.min}"></dt><dd th:text="${r.minutes} ?: '—'"></dd>
+      <dt th:text="#{rec.faultType}"></dt><dd th:text="${r.faultType == null ? null : @faults.name(r.faultType)} ?: '—'"></dd>
+      <dt th:text="#{rec.symptom}"></dt><dd th:text="${r.symptom} ?: '—'"></dd>
+      <dt th:text="#{rec.rootCause}"></dt><dd th:text="${r.rootCause} ?: '—'"></dd>
+      <dt th:text="#{rec.action}"></dt><dd th:text="${r.actionType == null ? null : #messages.msg('action.' + r.actionType)} ?: '—'"></dd>
+      <dt th:text="#{rec.result}"></dt><dd th:text="${r.resultStatus == null ? null : #messages.msg('result.' + r.resultStatus)} ?: '—'"></dd>
+      <dt th:text="#{rec.waitPartMin}"></dt><dd th:text="${r.waitPartMin} ?: '—'"></dd>
+      <dt th:text="#{rec.prevention}"></dt><dd th:text="${r.prevention} ?: '—'"></dd>
+      <dt th:text="#{rec.machineStopped}"></dt><dd th:text="${r.machineStopped == null ? null : #messages.msg(r.machineStopped ? 'yes' : 'no')} ?: '—'"></dd>
+      <dt th:text="#{rec.machineStopMin}"></dt><dd th:text="${r.machineStopMin} ?: '—'"></dd>
+      <dt th:text="#{rec.lineStopped}"></dt><dd th:text="${r.lineStopped == null ? null : #messages.msg(r.lineStopped ? 'yes' : 'no')} ?: '—'"></dd>
+      <dt th:text="#{rec.lineStopMin}"></dt><dd th:text="${r.lineStopMin} ?: '—'"></dd>
+      <dt th:text="#{rec.affected}"></dt><dd th:text="${r.affectedWorkers} ?: '—'"></dd>
+      <dt th:text="#{rec.lostOutput}"></dt><dd th:text="${r.lostOutput} ?: '—'"></dd>
+      <dt th:text="#{rec.worker}"></dt><dd th:text="${r.workerName} ?: '—'"></dd>
+      <dt th:text="#{rec.emp}"></dt><dd th:text="${r.empCode} ?: '—'"></dd>
+      <dt th:text="#{rec.helpers}"></dt><dd th:text="${r.helpers} ?: '—'"></dd>
+      <dt th:text="#{rec.acceptedBy}"></dt><dd th:text="${r.acceptedBy} ?: '—'"></dd>
+      <dt th:text="#{rec.materialCost}"></dt><dd th:text="${r.materialCost} ?: '—'"></dd>
+      <dt th:text="#{rec.laborCost}"></dt><dd th:text="${r.laborCost} ?: '—'"></dd>
+      <dt th:text="#{rec.outsourceCost}"></dt><dd th:text="${r.outsourceCost} ?: '—'"></dd>
+      <dt th:text="#{rec.note}"></dt><dd th:text="${r.note} ?: '—'"></dd>
+    </dl>
+    <th:block th:unless="${#lists.isEmpty(r.parts)}">
+      <h2 class="step" th:text="#{part.title}"></h2>
+      <div class="tbl"><table>
+        <thead><tr><th th:text="#{part.code}"></th><th th:text="#{part.name}"></th><th th:text="#{part.qty}"></th></tr></thead>
+        <tbody><tr th:each="p : ${r.parts}"><td th:text="${p.code}"></td><td th:text="${p.name}"></td><td th:text="${p.quantity}"></td></tr></tbody>
+      </table></div>
+    </th:block>
+    <div class="btns">
+      <a class="btn" sec:authorize="hasRole('ADMIN')" th:href="@{/admin/records/{id}/edit(id=${r.id})}" th:text="#{admin.edit}"></a>
+      <a class="btn light" th:href="@{/admin}" th:text="#{rec.back}"></a>
+    </div>
+  </div>
+</main>
+</body>
+</html>
